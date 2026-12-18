@@ -4,10 +4,11 @@ import MovieList from './components/MovieList';
 
 function App() {
     const [movies, setMovies] = useState([
-        { id: 1, title: 'Inception', rating: 0 },
-        { id: 2, title: 'The Matrix', rating: 0 },
+        { id: 1, title: 'Inception', rating: 0, watched: false },
+        { id: 2, title: 'The Matrix', rating: 0, watched: false },
     ]);
     const [newMovieTitle, setNewMovieTitle] = useState('');
+    const [error, setError] = useState('');
 
     useEffect(() => {
         console.log(movies);
@@ -43,19 +44,30 @@ function App() {
         );
     };
 
+    const handleToggleWatched = (movie) => {
+        setMovies((currentMovies) =>
+            currentMovies.map((currentMovie) =>
+                currentMovie.id === movie.id
+                    ? { ...currentMovie, watched: !currentMovie.watched }
+                    : currentMovie
+            )
+        );
+    };
+
     const handleAddMovie = (event) => {
         event.preventDefault();
         const title = newMovieTitle.trim();
         if (!title) {
-            alert('Please enter a movie title');
+            setError('Please enter a movie title');
             return;
         }
 
         setMovies((currentMovies) => [
             ...currentMovies,
-            { id: Date.now(), title, rating: 0 },
+            { id: Date.now(), title, rating: 0, watched: false },
         ]);
         setNewMovieTitle('');
+        setError('');
     };
 
     return (
@@ -71,11 +83,14 @@ function App() {
                 Add Movie
             </button>
 
+            {error && <p role="alert">{error}</p>}
+
             <MovieList
                 movies={movies}
                 onIncreaseRating={handleIncreaseRating}
                 onDecreaseRating={handleDecreaseRating}
                 onResetRating={handleResetRating}
+                onToggleWatched={handleToggleWatched}
             />
         </div>
     );
